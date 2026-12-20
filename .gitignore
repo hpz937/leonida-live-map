@@ -1,0 +1,6 @@
+build/
+/bc-trainer.elf
+/lmap-trainer.elf
+__pycache__/
+*.o
+*.d

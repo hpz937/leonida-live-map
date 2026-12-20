@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leonida Live Map</title>
+<link rel="stylesheet" href="/static/lib/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel" aria-label="Map layers">
+    <header class="panel-head">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1>Leonida Live Map</h1>
+      </div>
+      <div class="status" role="status" aria-live="polite">
+        <span id="st-game" class="pill pill-off" title="Game">Game: offline</span>
+        <span id="st-bridge" class="pill pill-off" title="Map bridge">Bridge: —</span>
+      </div>
+    </header>
+
+    <div class="search">
+      <input id="search" type="search" placeholder="Search (/)" autocomplete="off" spellcheck="false" aria-label="Search markers and game blips">
+      <ul id="results" class="results" hidden></ul>
+    </div>
+
+    <div class="actions">
+      <button id="btn-nearest" type="button" title="Nearest uncollected in the shown categories (N)">Nearest uncollected</button>
+      <button id="btn-center" type="button" title="Center on me (C)">Center on me</button>
+      <button id="btn-mark" type="button" title="Add a pin of your own where you are (right-click the map for any other spot)">Mark my spot</button>
+      <label class="toggle" title="Keep the map on you (F)"><input id="chk-follow" type="checkbox"> Follow</label>
+    </div>
+
+    <div class="pins-bar">
+      <span id="pins-count">No pins in game</span>
+      <button id="btn-clear-pins" type="button" class="link" hidden>Clear pins</button>
+    </div>
+
+    <div class="options">
+      <label class="toggle"><input id="chk-hide-collected" type="checkbox"> Hide collected</label>
+      <label class="toggle" title="The game's own map icons (shops, missions, safehouses...), live from game memory"><input id="chk-game" type="checkbox"> Live game blips <span id="game-count" class="muted"></span></label>
+      <label class="toggle" title="Your own pins with notes. Add one: right-click the map, or Mark my spot"><input id="chk-custom" type="checkbox"> My pins <span id="custom-count" class="muted"></span></label>
+      <span class="trail-row"><label class="toggle" title="Where you have been, recorded by the map server even while no page is open"><input id="chk-trail" type="checkbox"> Trail <span id="trail-info" class="muted"></span></label>
+        <button id="btn-clear-trail" type="button" class="link" hidden>Clear trail</button></span>
+      <label class="toggle" title="Mark a pin collected when you get within 7 m of it"><input id="chk-auto-remove" type="checkbox"> Auto-collect pins at 7 m</label>
+    </div>
+
+    <div class="cats-head">
+      <span id="summary">Loading…</span>
+      <span class="cats-all">
+        <button id="btn-show-all" type="button" class="link">Show all</button>
+        <button id="btn-hide-all" type="button" class="link">Hide all</button>
+      </span>
+    </div>
+    <div id="cats" class="cats"></div>
+
+    <footer class="panel-foot">
+      <p class="combos">In game, hold <kbd>R1</kbd> and press the D-pad:
+        <span><kbd>↓</kbd> collect the pin you are at</span>
+        <span><kbd>↑</kbd> GPS to the nearest uncollected (again: skip)</span>
+        <span><kbd>→</kbd> GPS to your next pin</span>
+        <span><kbd>←</kbd> mark this spot (My pins)</span></p>
+      <p class="credits">Map tiles: <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a> and contributors. Markers: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a>. Both <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. <a href="/api/log" target="_blank">Log</a></p>
+    </footer>
+  </aside>
+
+  <main id="map" aria-label="Map"></main>
+  <div id="crosshair" aria-hidden="true"></div>
+
+  <button id="btn-panel" type="button" class="fab fab-panel" aria-controls="panel" aria-expanded="true" title="Show or hide the panel">☰</button>
+  <div class="fab-stack">
+    <button id="fab-center" type="button" class="fab" title="Center on me">◎</button>
+    <button id="fab-nearest" type="button" class="fab" title="Nearest uncollected">⌖</button>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+</div>
+<script src="/static/lib/leaflet/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
