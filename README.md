@@ -67,13 +67,109 @@ It is built as a bc-trainer fork rather than a second payload because both would
 
 The status pills show **Game running** and **Bridge ready**. If the bridge is not loaded, the map still follows your position, read straight from the game's memory (the pill says **Position only**), but pinning is disabled.
 
-On the map: click a dot for its details, then **Pin in game** (sets the GPS) or **Mark collected**. Click a pin to remove it. **Teleport:** right-click any spot on the map (long-press on a phone), or open a marker, then **Teleport here** and click again within 3 s to confirm. It uses the trainer's own "teleport to waypoint": the ground is found for you (on water, the water surface, so a boat floats), a vehicle you are in comes along, and if no ground is found you stay where you were. It is refused while the game is paused or a teleport is still running. **Live game blips** (on by default, toggle in the panel) shows the game's own map icons: shops, missions, safehouses and so on, read from game memory every 2 s, drawn with a white ring. Click one to pin or teleport to it. Search finds them too, nearest first, tagged GAME (type `gun` for the nearest gun store). **In game, hold R1 and press the D-pad:** Down collects the pin you are at; Up routes the GPS to the nearest uncollected item in the categories shown on the map page (press again within 15 s to skip to the next one); Right moves the GPS to your next in-game pin; Left marks the spot you are on as one of your own pins. These need the trainer from this version (map bridge 3), reloaded with `./load.sh`. **Controller on the map page:** with a controller connected to the device showing the map, the left stick moves the map, L2/R2 or the right stick zoom, ✕ opens what is under the crosshair (or the spot itself), D-pad moves between the popup's buttons and ✕ presses one, ○ closes, △ centers on you, □ finds the nearest uncollected, R3 toggles follow, OPTIONS shows or hides the panel. Browsers give controller input only to the page in front. **My pins** are your own pins with a name, a note, an icon and a colour: right-click any spot and choose **Add my pin**, or press **Mark my spot** for where you are standing. Click one to edit it, delete it, pin it in game (GPS) or teleport there. Search finds them by name or note (tagged MINE). The server keeps them in `custom.json`, so every device shows the same ones. **Trail** draws where you have been: the server records a point every 4 m (also while no page is open) and starts a new line after a teleport, respawn or game restart. It keeps about 200 km, saved in `trail.json` next to `collected.json`; **Clear trail** wipes it. Greyed-out blips are the ones the game shows grey. They need no trainer update, but their names and icons are best guesses from the sprite names (`lmap/blip_sprites.json`, made from bc-trainer's sprite table); `http://<pc>:9793/api/blips?raw=1` lists the raw sprite ids, colours and pool slots. Keys: `/` search, `N` nearest uncollected in the shown categories, `C` center on me, `F` follow, `Esc` close. **Auto-collect pins at 7 m** marks a pin collected as soon as you reach it. Collected items are stored by the server (`collected.json`), so every device sees the same list; each browser also keeps its own copy, which fills in if the server's file is lost.
+### Map items and pins
+
+Click a dot for its details, then:
+
+- **Pin in game** sets the in-game GPS to it.
+- **Mark collected** ticks it off.
+
+Click a pin to remove it.
+
+Collected items are saved by the server (`collected.json`), so every device sees the same list. Each browser also keeps its own copy, which fills in if the server's file is lost. **Auto-collect pins at 7 m** (in the panel) marks a pin collected as soon as you reach it.
+
+### Teleport
+
+Right-click any spot on the map (long-press on a phone), or open a marker, then press **Teleport here** and click again within 3 s to confirm.
+
+- It uses the trainer's own "teleport to waypoint", so the ground is found for you. On water you land on the surface, so a boat floats.
+- A vehicle you are in comes with you.
+- If no ground is found, you stay where you are.
+- It is refused while the game is paused or another teleport is still running.
+
+### Live game blips
+
+The game's own map icons (shops, missions, safehouses and so on), read from game memory every 2 s and drawn with a white ring. On by default; toggle them in the panel. Click one to pin it or teleport to it.
+
+- Greyed-out blips are the ones the game shows grey.
+- Names and icons are best guesses from the sprite names, in `lmap/blip_sprites.json` (made from bc-trainer's sprite table).
+- `http://<PC-IP>:9793/api/blips?raw=1` lists the raw sprite ids, colours and pool slots.
+
+### Search
+
+Press `/` or click the search box. Results list your own pins (tagged MINE), game blips (tagged GAME) and map items, nearest first. Type `gun` for the nearest gun store. Enter opens the top result.
+
+### My pins
+
+Your own pins, each with a name, a note, an icon and a colour.
+
+- **Add one:** right-click a spot and choose **Add my pin**, press **Mark my spot** for where you stand, or press R1 + D-pad Left in game.
+- **Click one** to edit it, delete it, pin it in game (GPS) or teleport there.
+
+Search finds them by name or note. The server keeps them in `custom.json`, so every device shows the same ones.
+
+### Trail
+
+Draws where you have been.
+
+- The server records a point every 4 m, even while no page is open.
+- A teleport, respawn or game restart starts a new line.
+- It keeps about 200 km, saved in `trail.json` next to `collected.json`.
+- **Clear trail** wipes it.
+
+### In game: R1 + D-pad
+
+Hold **R1** and press the D-pad:
+
+| D-pad | What it does |
+|---|---|
+| ↓ Down | Collects the pin you are at (within 10 m). The GPS moves to the next pin. |
+| ↑ Up | Routes the GPS to the nearest uncollected item, picked from the categories shown on the map page. Press again within 15 s to skip to the next one. |
+| → Right | Moves the GPS to your next in-game pin. |
+| ← Left | Marks the spot you are on as one of your own pins. |
+
+A ticker message in the game confirms each one. Up, Right and Left need the trainer from this version (map bridge 3), loaded with `./load.sh`.
+
+### Controller on the map page
+
+Connect a controller to the device showing the map. A crosshair appears in the middle. Browsers send controller input only to the page in front.
+
+| Button | What it does |
+|---|---|
+| Left stick | Move the map |
+| L2 / R2, or right stick | Zoom (L1 / R1 zoom one step) |
+| ✕ | Open what is under the crosshair, or the spot itself. In a popup: press the highlighted button |
+| D-pad | Move between a popup's buttons |
+| ○ | Close the popup |
+| △ | Center on you |
+| □ | Nearest uncollected |
+| R3 | Follow on or off |
+| OPTIONS | Show or hide the panel |
+
+### Keyboard
+
+| Key | What it does |
+|---|---|
+| `/` | Search |
+| `N` | Nearest uncollected in the shown categories |
+| `C` | Center on me |
+| `F` | Follow on or off |
+| `Esc` | Close |
+
+### Server options
 
 **LeonidasMap's UI instead:** clone it (`git clone https://github.com/Cowboy9793/LeonidasMap ~/LeonidasMap`; it is published but not licensed for redistribution, so it is not included) and start the server with `LMAP_WEB=~/LeonidasMap/web ./lmap.sh`.
 
-Options: `./lmap.sh --port 9800`, `--bind 127.0.0.1` (this PC only), `--cors` (lets the UI's `?api=<host>:9793` mode run from another site), `--state DIR` (where `collected.json`, `lang.txt` and the log go; the default is the data folder). The memory helper logs to `memhelper.log` in the data folder. Set `LMAP_DATA` (data) or `LMAP_WEB` (another web UI) to use other folders.
+| Option | What it does |
+|---|---|
+| `--port 9800` | Another port (default 9793) |
+| `--bind 127.0.0.1` | This PC only |
+| `--cors` | Lets the UI's `?api=<host>:9793` mode run from another site |
+| `--state DIR` | Where `collected.json`, `lang.txt` and the log go (default: the data folder) |
+| `LMAP_DATA=DIR` | Another data folder |
+| `LMAP_WEB=DIR` | Another web UI |
 
-Log: `http://<PC-IP>:9793/api/log` (current run) and `?old=1` (previous run).
+**Logs:** `http://<PC-IP>:9793/api/log` shows the current run and `?old=1` the previous one. The memory helper logs to `memhelper.log` in the data folder.
 
 **Try the UI without the game** (any OS, no root needed). This fakes a player walking in a circle:
 ```sh
