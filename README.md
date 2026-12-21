@@ -20,7 +20,7 @@ Taken from the live map while the game was running.
 | **Map items.** Pin one in game and the GPS routes to it. Mark it collected, or teleport there. | **Live game blips.** The game's own map icons, read live from memory. Pin in game or teleport. |
 | ![Search results for "gun"](docs/screenshots/search.jpg) | ![The breadcrumb trail](docs/screenshots/trail.jpg) |
 | **Search.** Your pins, game blips and map items, nearest first. Enter opens the top result. | **Trail.** Where you have been, recorded by the server even with no page open. A teleport starts a new segment. (Map items hidden here.) |
-| ![Editing one of your own pins](docs/screenshots/my-pin.jpg) | ![Controller mode with the crosshair](docs/screenshots/controller.jpg) |
+| ![Adding one of your own pins](docs/screenshots/my-pin.jpg) | ![Controller mode with the crosshair](docs/screenshots/controller.jpg) |
 | **My pins.** Your own pins with a name, note, icon and colour. Add one by right-clicking, with Mark my spot, or R1 + D-pad Left in game. | **Controller.** Move with the left stick, zoom with L2/R2, ✕ opens what is under the crosshair. |
 
 ## What this is (and is not)
@@ -123,12 +123,12 @@ Hold **R1** and press the D-pad:
 
 | D-pad | What it does |
 |---|---|
-| ↓ Down | Collects the pin you are at (within 10 m). The GPS moves to the next pin. |
+| ↓ Down, at a pin | Collects the pin you are at (within 10 m). The GPS moves to the nearest remaining pin. |
+| ↓ Down, away from pins | Moves the GPS to your next in-game pin. Within 50 m of a pin it only tells you the distance, so a near miss does not change your route. |
 | ↑ Up | Routes the GPS to the nearest uncollected item, picked from the categories shown on the map page. Press again within 15 s to skip to the next one. |
-| → Right | Moves the GPS to your next in-game pin. |
 | ← Left | Marks the spot you are on as one of your own pins. |
 
-A ticker message in the game confirms each one. Up, Right and Left need the trainer from this version (map bridge 3), loaded with `./load.sh`.
+A ticker message in the game confirms each one. R1 + D-pad Right is not used, because the game switches characters with it. Up and Left need the trainer from this version (map bridge 3), loaded with `./load.sh`.
 
 ### Controller on the map page
 
@@ -211,7 +211,7 @@ The bridge's mailbox layout is in `src/lmap.h`. It has its own 16 KiB mapping at
 - The game link (`/proc/<pid>/mem`, through the memory helper) is tested in Docker against a fake `kyty_emulator` process, with the helper as root and the server as an ordinary user. The same run checks that other users cannot open the helper's socket, that it rejects anything but its three request types and their allowed commands, and that it exits when the server stops. The fake maps the same addresses and mimics `lmap_tick`, with its offsets taken from `lmap.h`. The tests cover the fallback position and heading without the bridge, the mailbox layout, GPS commands with UTF-8 ticker text, R1 + D-pad Down, a paused game (rollback, `BRIDGE_BUSY`, deferred GPS fix on resume), teleport (refused by an older bridge, accepted by version 2, `TELEPORT_BUSY` while one is running, refused while paused) and the game exiting.
 - Map-only mode (`--map`) works in the game: no menu or prompt, and pins, GPS, R1 + D-pad Down and teleport (twice in a row) all work. The full trainer (without `--map`) also works with this build.
 - Teleport works in the game, including boats onto water (they land on the surface). A boat sent onto land lands there and behaves badly, as boats do out of water.
-- The R1 + D-pad combos (Up, Right, Left) are tested against the fake game, including an older bridge (version 2), where every combo counts as Down, and they work in the game. The map page's controller support is tested in a browser with a simulated controller only.
+- The R1 + D-pad combos (Up, Left) are tested against the fake game, including an older bridge (version 2), where every combo counts as Down, and they work in the game. R1 + D-pad Down moving to the next pin is tested against the fake game only. The map page's controller support is tested in a browser with a simulated controller only.
 - Live game blips are tested against a fake blip pool (hidden, disabled, free, waypoint and player blips dropped; unnamed sprite variants named; grey blips dimmed) and work in the game. The pool layout comes from bc-trainer's Quick GPS (`src/combat.c`).
 - **Tested in the game** on a BC-250 with KytyPS5-Native `20261219.r5820` (2026-12-19). Loading worked, the trainer menu opened and closed cleanly, the map followed the player, pinning set the GPS route, and R1 + D-pad Down collected the nearest pin. Auto-remove and batch pinning have only been tested with the fake game.
 

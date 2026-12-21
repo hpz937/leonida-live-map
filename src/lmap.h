@@ -22,7 +22,7 @@
 enum {
 	LMAP_EVT_DOWN = 0,  /* collect the pin you are next to */
 	LMAP_EVT_UP = 1,    /* GPS to the nearest uncollected item */
-	LMAP_EVT_RIGHT = 2, /* GPS to the next of your in-game pins */
+	LMAP_EVT_RIGHT = 2, /* reported but unused: R1 + Right is the game's switch-character shortcut */
 	LMAP_EVT_LEFT = 3,  /* mark this spot as one of your own map pins */
 };
 

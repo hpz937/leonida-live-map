@@ -28,6 +28,7 @@ OP_SET_WAYPOINT, OP_CLEAR_WAYPOINT, OP_TICKER, OP_TELEPORT = 1, 2, 3, 4
 TELEPORT_BRIDGE_VERSION = 2       # lmap-trainer.elf that knows OP_TELEPORT
 COMBO_BRIDGE_VERSION = 3          # ... that reports which R1 + D-pad combo was pressed (evt_kind)
 EVT_DOWN, EVT_UP, EVT_RIGHT, EVT_LEFT = 0, 1, 2, 3
+NEAR_MISS_DIST = 50.0             # R1 + Down this close to a pin, but not on it, never moves the GPS
 NEAREST_CHAIN_S = 15.0            # R1 + Up again within this many seconds skips to the next item
 MAX_PINS = 64
 QUICK_REMOVE_DIST = 10.0
@@ -466,7 +467,7 @@ class App:
             if kind == EVT_UP:
                 self.gps_nearest(evt)
             elif kind == EVT_RIGHT:
-                self.gps_next_pin()
+                pass   # the game's own switch-character shortcut: leave it alone
             elif kind == EVT_LEFT:
                 self.mark_spot(evt)
             else:
@@ -517,7 +518,7 @@ class App:
         log('R1 + Up: nearest uncollected %r, %.0f m' % (best['name'], bd))
 
     def gps_next_pin(self):
-        """R1 + Right: move the GPS to the next of your in-game pins."""
+        """R1 + Down away from any pin: move the GPS to the next of your in-game pins."""
         with self.lock:
             pins = list(self.pins)
         if not pins:
@@ -546,14 +547,17 @@ class App:
             log('R1 + Left: marked %.1f, %.1f' % (evt[0], evt[1]))
 
     def quick_remove(self, evt):
+        """R1 + Down: collect the pin you are at, or away from any pin, GPS to the next one."""
         pin, d = self.nearest_pin(evt[0], evt[1])
         if pin and d <= QUICK_REMOVE_DIST:
             self.collect_pin(pin, 'R1 + D-pad down, %.1f m' % d)
-        else:
+        elif pin and d <= NEAR_MISS_DIST:
             try:
-                self.send(OP_TICKER, None, self.t('No pin within 10 m', 'Nenhum marcador a 10 m'))
+                self.send(OP_TICKER, None, self.t('No pin within 10 m', 'Nenhum marcador a 10 m') + ' (%.0f m)' % d)
             except GameError:
                 pass
+        else:
+            self.gps_next_pin()
 
     def auto_remove(self):
         p = self.player()
