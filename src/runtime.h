@@ -30,6 +30,10 @@ static inline __attribute__((always_inline)) void sound_hash(uint32_t hash)
 	                                                                            GAME_SOUND_BANK, 0, 0, -100.0f);
 }
 
+/* The other protagonist, when they are with the player: tp_companion_begin decides that before the player first
+ * moves, tp_companion_move puts them next to the player (x, y, z = where the player was just put). */
+void tp_companion_begin(void);
+void tp_companion_move(float x, float y, float z, int in_vehicle);
 void tp_start_floor(float x, float y, float z);
 void warp_seat(float x, float y, uint64_t* ped, intptr_t vehicle, int seat);
 uint64_t hero_vehicle(uint64_t* position, uint64_t* vehicle);

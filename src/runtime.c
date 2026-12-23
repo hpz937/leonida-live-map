@@ -160,9 +160,47 @@ static void tp_request_collision(float x, float y, float z)
 	nat_call(NATIVE_0x99BABF1DDA091077, (const uint64_t*)packed, 4);
 }
 
+/* Not in the original. While the ground streams in, tp_update holds the player in the air at stream_z. The game
+ * brings a following companion along, but nothing held or landed them, so they fell from up there. */
+static bool g_tpCompanion;
+
+/* The other protagonist if they exist and are on foot. In a vehicle they are left alone: the player's own vehicle
+ * carries them, and moving the ped could pull them out of the seat. */
+static bool tp_companion_ped(uint64_t out[2])
+{
+	NativeResult other = nat_result(NATIVE_0xDA47D31E9BE29968, NULL, 0);
+	NativeResult player = nat_result(NATIVE_PLAYER_PED_ID, NULL, 0);
+	if (!(other.slot[0] | other.slot[1])) return false;
+	if (other.slot[0] == player.slot[0] && other.slot[1] == player.slot[1]) return false;
+	if (!((uintptr_t (*)(const void*))GAME_ENTITY_FROM_HANDLE)(other.slot)) return false;
+	uint64_t args[3] = {other.slot[0], other.slot[1], 0};
+	NativeResult vehicle = nat_result(NATIVE_GET_VEHICLE_PED_IS_IN, args, 3);
+	if (vehicle.slot[0] | vehicle.slot[1]) return false;
+	out[0] = other.slot[0];
+	out[1] = other.slot[1];
+	return true;
+}
+
+/* Only a companion within 50 m counts as "together"; one off on their own must not be dragged along. */
+void tp_companion_begin(void)
+{
+	uint64_t other[2];
+	g_tpCompanion = false;
+	if (!tp_companion_ped(other)) return;
+	NativeResult player = nat_result(NATIVE_PLAYER_PED_ID, NULL, 0);
+	if (!(player.slot[0] | player.slot[1])) return;
+	uint64_t player_args[3] = {player.slot[0], player.slot[1], 1};
+	uint64_t other_args[3] = {other[0], other[1], 1};
+	NativeVector3 a = nat_vec3(NATIVE_GET_ENTITY_COORDS, player_args, 3);
+	NativeVector3 b = nat_vec3(NATIVE_GET_ENTITY_COORDS, other_args, 3);
+	float dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
+	g_tpCompanion = dx * dx + dy * dy + dz * dz < 50.0f * 50.0f;
+}
+
 // 0x128a0
 void tp_start_floor(float x, float y, float z)
 {
+	tp_companion_begin();
 	g_tp.active = 1;
 	g_tp.phase = 0;
 	g_tp.collision_ready_frames = g_tp.phase_frames = g_tp.scene_handle = 0;
@@ -284,6 +322,7 @@ void tp_start_street(float x, float y)
 	}
 	uint64_t args[3] = {ped.slot[0], ped.slot[1], 1};
 	NativeVector3 p = nat_vec3(NATIVE_GET_ENTITY_COORDS, args, 3);
+	tp_companion_begin();
 	g_tp.active = 1;
 	g_tp.phase = 0;
 	g_tp.collision_ready_frames = g_tp.phase_frames = g_tp.scene_handle = 0;
@@ -388,6 +427,7 @@ void tp_start_place(uint64_t* place)
 		g_tp.probe_z = z + 2.0f;
 		g_tp.stream_z = z + 1.0f;
 	}
+	tp_companion_begin();
 	g_tp.active = 1;
 	g_tp.phase = 0;
 	g_tp.collision_ready_frames = g_tp.phase_frames = g_tp.scene_handle = 0;
@@ -414,6 +454,12 @@ static inline __attribute__((always_inline)) uint64_t create_ped_at(const uint64
 	((float*)args)[7] = 0.0f;
 	((float*)args)[8] = 1.0e9f;
 	return nat_call(NATIVE_0xA3DF0FC3F6E71CA9, (uint64_t*)args, 8);
+}
+
+void tp_companion_move(float x, float y, float z, int in_vehicle)
+{
+	uint64_t other[2];
+	if (g_tpCompanion && tp_companion_ped(other)) create_ped_at(other, x + (in_vehicle ? 3.0f : 1.5f), y, z);
 }
 
 // 0x13700
@@ -466,6 +512,7 @@ void tp_finish(float x, float y, float z, uint64_t* entity, int vehicle)
 	*(float*)&args[6] = z;
 	*(float*)&args[7] = g_tp.heading;
 	nat_call(NATIVE_0xA3DF0FC3F6E71CA9, (uint64_t*)args, 8);
+	tp_companion_move(x, y, z, vehicle);
 	if (vehicle) {
 		uint64_t a[5] = {entity[0], entity[1], 0, 0, 0};
 		nat_call(NATIVE_0xFE1F80AD8D9CCCDA, a, 5);

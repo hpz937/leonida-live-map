@@ -34,6 +34,7 @@ static void tp_update(void)
 			TpVectorSlots pos = {.vector = {g_tp.target_x, g_tp.target_y, g_tp.stream_z, 0}};
 			uint64_t args[8] = {entity[0], entity[1], pos.slots[0], pos.slots[1], nat_float(g_tp.heading), 0, 0, 0};
 			nat_call(GAME_ENTITY_SET_POSITION, args, 8);
+			tp_companion_move(g_tp.target_x, g_tp.target_y, g_tp.stream_z, in_vehicle);
 			return;
 		}
 		tp_finish(g_tp.target_x, g_tp.target_y, g_tp.ground_z + 1.0f, entity, in_vehicle);
@@ -101,4 +102,5 @@ static void tp_update(void)
 	nat_call(GAME_REQUEST_STREAMING, stream.slots, 2);
 	uint64_t args[8] = {entity[0], entity[1], stream.slots[0], stream.slots[1], nat_float(g_tp.heading), 0, 0, 0};
 	nat_call(GAME_ENTITY_SET_POSITION, args, 8);
+	tp_companion_move(g_tp.target_x, g_tp.target_y, g_tp.stream_z, in_vehicle);
 }

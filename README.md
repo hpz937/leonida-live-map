@@ -93,6 +93,7 @@ Right-click any spot on the map (long-press on a phone), or open a marker, then 
 
 - It uses the trainer's own "teleport to waypoint", so the ground is found for you. On water you land on the surface, so a boat floats.
 - A vehicle you are in comes with you.
+- If Jason and Lucia are together, the other one comes too and lands next to you. "Together" means on foot within 50 m when you teleport; in your vehicle they ride along.
 - If no ground is found, you stay where you are.
 - It is refused while the game is paused or another teleport is still running.
 
@@ -209,7 +210,7 @@ The same as bc-trainer: `python3 build.py` or `make`, with LLVM 18 or newer. To 
 ```sh
 ./docker-build.sh      # Alpine + clang 22.1.8, writes lmap-trainer.elf
 ```
-With clang 22.1.8, unmodified bc-trainer sources rebuild to the exact upstream `bc-trainer.elf` (sha256 `08d6100…b17c`). That confirms the toolchain matches. The shipped `bin/lmap-trainer.elf` is sha256 `1de80f2a3a7a1340bf42f1c89f76a32b4b9a30ba771c696046be03aedd5e1170` (map bridge version 3: teleport, water landing, `--map` map-only mode, R1 + D-pad combos). After updating, reload it with `./load.sh`; the map only offers teleport once the new version is loaded.
+With clang 22.1.8, unmodified bc-trainer sources rebuild to the exact upstream `bc-trainer.elf` (sha256 `08d6100…b17c`). That confirms the toolchain matches. The shipped `bin/lmap-trainer.elf` is sha256 `1aa19b4e97c1580c630ae43170dedd56eb1bc3c5d4eb334f9f1a0890978f36e2` (map bridge version 3: teleport with companion, water landing, `--map` map-only mode, R1 + D-pad combos). After updating, reload it with `./load.sh`; the map only offers teleport once the new version is loaded.
 
 The bridge's mailbox layout is in `src/lmap.h`. It has its own 16 KiB mapping at `0x2A0040000000`, which `inject.py` creates; bc-trainer's menu keeps its UI state in the control page from `0x1000` on. `lmap/server.py` uses the same layout, so keep the two in step.
 
