@@ -1,7 +1,7 @@
 #!/bin/sh
 # Leonida Live Map: start the map (http://<this-PC>:9793).
 #
-#   ./lmap.sh                       our own map UI (web/) with data from ~/leonidasmap-data
+#   ./lmap.sh                       our own map UI (web/) with the map data from data/ (python3 get-data.py)
 #   ./lmap.sh --port 9800           any lmap/server.py option can be added
 #   LMAP_DATA=/path/data ./lmap.sh
 #   LMAP_WEB=~/LeonidasMap/web ./lmap.sh   LeonidasMap's own UI instead (from your clone)
@@ -14,9 +14,21 @@ cd "$(dirname "$0")" || exit 1
 command -v python3 >/dev/null || { echo "python3 not found"; exit 1; }
 [ "$(id -u)" != 0 ] || { echo "run ./lmap.sh as your own user, without sudo (it asks for sudo itself, only for the memory helper)"; exit 1; }
 WEB=${LMAP_WEB:-$(pwd)/web}
-DATA=${LMAP_DATA:-$HOME/leonidasmap-data}
+DATA=${LMAP_DATA:-$(pwd)/data}
+OLD=$HOME/leonidasmap-data   # where the data used to go
 [ -f "$WEB/index.html" ] || { echo "web UI not found in $WEB (LMAP_WEB)"; exit 1; }
-[ -f "$DATA/config.json" ] || { echo "map data not found in $DATA (extract leonidasmap-data.zip there, or set LMAP_DATA)"; exit 1; }
+if [ ! -f "$DATA/config.json" ]; then
+	echo "map data not found in $DATA"
+	if [ -z "$LMAP_DATA" ] && [ ! -e "$DATA" ] && [ -f "$OLD/config.json" ]; then
+		echo "It now belongs in this project. Move yours, with your collected list and pins:"
+		echo "  mv \"$OLD\" \"$DATA\""
+	elif [ -n "$LMAP_DATA" ]; then
+		echo "Check LMAP_DATA, or download it there: python3 get-data.py --dir \"$DATA\""
+	else
+		echo "Download it (about 62 MB): python3 get-data.py"
+	fi
+	exit 1
+fi
 [ -w "$DATA" ] || { echo "$DATA is not writable by you (collected.json and the log go there)"; exit 1; }
 
 UID_=$(id -u)

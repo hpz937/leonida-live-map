@@ -50,7 +50,15 @@ It is built as a bc-trainer fork rather than a second payload because both would
 ## Requirements
 
 - Everything bc-trainer needs: PPSA38500 **01.002.001** in KytyPS5-Native (bc250 branch), Linux, `python3` and `sudo`. See [README.bc-trainer.md](README.bc-trainer.md).
-- **The map data:** `leonidasmap-data.zip` from [LeonidasMap's releases](https://github.com/Cowboy9793/LeonidasMap/releases). The tiles and markers are CC BY 4.0. Extract it so that `config.json`, `markers.json` and `tiles/` are in `~/leonidasmap-data/`.
+- **The map data** (about 62 MB): the map tiles, the 9,305 markers, and the calibration that lines them up with the game. Download it once, from this folder:
+  ```sh
+  python3 get-data.py
+  ```
+  It fetches `leonidasmap-data.zip` from [LeonidasMap's releases](https://github.com/Cowboy9793/LeonidasMap/releases), checks its sha256 and extracts it into `data/`, which git ignores. The tiles come from gtadb.org and the markers from Open GTA 6 Map, both CC BY 4.0 (see [Credits](#credits)).
+
+  Your collected list, pins and trail are saved in `data/` too, so keep that folder when you update or re-clone (`git clean -x` deletes it).
+
+  **Coming from an older version?** The data used to be in `~/leonidasmap-data`. Move it instead of downloading, and your progress comes along: `mv ~/leonidasmap-data data`
 
 ## Use
 
@@ -166,14 +174,14 @@ Connect a controller to the device showing the map. A crosshair appears in the m
 | `--bind 127.0.0.1` | This PC only |
 | `--cors` | Lets the UI's `?api=<host>:9793` mode run from another site |
 | `--state DIR` | Where `collected.json`, `lang.txt` and the log go (default: the data folder) |
-| `LMAP_DATA=DIR` | Another data folder |
+| `LMAP_DATA=DIR` | Another data folder (default: `data/` in this project) |
 | `LMAP_WEB=DIR` | Another web UI |
 
 **Logs:** `http://<PC-IP>:9793/api/log` shows the current run and `?old=1` the previous one. The memory helper logs to `memhelper.log` in the data folder.
 
 **Try the UI without the game** (any OS, no root needed). This fakes a player walking in a circle:
 ```sh
-python3 lmap/server.py --mock --data ~/leonidasmap-data
+python3 lmap/server.py --mock
 curl -X POST localhost:9793/api/mock/quickremove     # simulates R1 + D-pad Down
 ```
 
@@ -225,4 +233,4 @@ The bridge's mailbox layout is in `src/lmap.h`. It has its own 16 KiB mapping at
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE), as in bc-trainer. The new files (`src/lmap.*`, `lmap/` (server and memory helper), `web/` except `web/lib/` and `web/icons/`, `lmap.sh`, `docker-build.sh`) are under the same licence. Leaflet keeps its BSD-2 licence and the icons their ISC licence. The LeonidasMap web UI and binary are not part of this project and keep their own terms.
+MIT, see [LICENSE](LICENSE), as in bc-trainer. The new files (`src/lmap.*`, `lmap/` (server and memory helper), `web/` except `web/lib/` and `web/icons/`, `lmap.sh`, `get-data.py`, `docker-build.sh`) are under the same licence. Leaflet keeps its BSD-2 licence and the icons their ISC licence. The LeonidasMap web UI and binary are not part of this project and keep their own terms.

@@ -9,9 +9,10 @@ part is a separate small helper, lmap/memhelper.py, and this server runs as your
 talks to it over a Unix socket. lmap.sh starts both.
 
   ./lmap.sh                                    # usual way: helper (sudo) + this server (you)
-  python3 lmap/server.py --mock --data ...     # no game: fake player, for testing
+  python3 lmap/server.py --mock                # no game: fake player, for testing
 
---data  the extracted leonidasmap-data.zip (config.json, markers.json, tiles/), CC BY 4.0
+--data  the map data (config.json, markers.json, tiles/), CC BY 4.0; default: this project's data/,
+        which get-data.py downloads
 --web   optional: another web UI to serve instead of this project's web/ (Leonida Live Map),
         e.g. the web/ folder of your own clone of https://github.com/Cowboy9793/LeonidasMap
 
@@ -1020,7 +1021,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--web', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web'),
                     help="web UI folder (default: this project's web/; or LeonidasMap's web/ from your clone)")
-    ap.add_argument('--data', required=True, help='extracted leonidasmap-data.zip')
+    ap.add_argument('--data', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'),
+                    help="map data folder (default: this project's data/; get-data.py downloads it)")
     ap.add_argument('--state', help='where collected.json, lang.txt and the log go (default: --data)')
     ap.add_argument('--port', type=int, help='default: config.json "port", else 9793')
     ap.add_argument('--bind', default='0.0.0.0', help='address to listen on (default all, for phones on the LAN)')
@@ -1031,7 +1033,8 @@ def main():
 
     for what, d, need in (('--web', a.web, 'index.html'), ('--data', a.data, 'config.json')):
         if not os.path.isfile(os.path.join(d, need)):
-            sys.exit('%s: %s not found in %s' % (what, need, d))
+            sys.exit('%s: %s not found in %s%s' % (what, need, os.path.abspath(d),
+                     ' (python3 get-data.py downloads the map data)' if what == '--data' else ''))
     state = a.state or a.data
     os.makedirs(state, exist_ok=True)
     LOG_PATH = os.path.join(state, 'leonidasmap.log')
