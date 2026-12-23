@@ -18,7 +18,7 @@ talks to it over a Unix socket. lmap.sh starts both.
 
 Standard library only. Do not run this server as root: it does not need it.
 """
-import argparse, json, math, os, posixpath, socket, sys, threading, time, traceback
+import argparse, json, math, os, posixpath, signal, socket, sys, threading, time, traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -1016,6 +1016,10 @@ def map_center(data_dir):
     return 0.0, 0.0
 
 
+def on_term(signum, frame):
+    raise KeyboardInterrupt   # ./lmap.sh stop, logout, shutdown: same clean exit as Ctrl+C
+
+
 def main():
     global LOG_PATH
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
@@ -1062,6 +1066,7 @@ def main():
     srv = ThreadingHTTPServer((a.bind, port), Handler)
     srv.daemon_threads = True
     log('Leonida Live Map %s on http://%s:%d %s' % (VERSION, a.bind, port, '(mock)' if a.mock else ''))
+    signal.signal(signal.SIGTERM, on_term)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

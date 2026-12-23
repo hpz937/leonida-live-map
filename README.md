@@ -71,6 +71,7 @@ It is built as a bc-trainer fork rather than a second payload because both would
    ```sh
    ./lmap.sh
    ```
+   **In the background:** `./lmap.sh start` does the same and gives you the terminal back. You can close it, and the map keeps running until `./lmap.sh stop` or a reboot. `./lmap.sh status` tells you whether it is running.
 3. Open `http://<PC-IP>:9793` on any device on your network, or `http://localhost:9793` on the PC itself.
 
 The status pills show **Game running** and **Bridge ready**. If the bridge is not loaded, the map still follows your position, read straight from the game's memory (the pill says **Position only**), but pinning is disabled.
@@ -177,7 +178,7 @@ Connect a controller to the device showing the map. A crosshair appears in the m
 | `LMAP_DATA=DIR` | Another data folder (default: `data/` in this project) |
 | `LMAP_WEB=DIR` | Another web UI |
 
-**Logs:** `http://<PC-IP>:9793/api/log` shows the current run and `?old=1` the previous one. The memory helper logs to `memhelper.log` in the data folder.
+**Logs:** `http://<PC-IP>:9793/api/log` shows the current run and `?old=1` the previous one. The memory helper logs to `memhelper.log` in the data folder, and a map started with `./lmap.sh start` writes any startup error to `server.out` there.
 
 **Try the UI without the game** (any OS, no root needed). This fakes a player walking in a circle:
 ```sh
